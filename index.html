@@ -202,7 +202,7 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
 <div class="hi"></div>
 </div>
 
-<script src="vendor/selfie_segmentation/selfie_segmentation.js"></script>
+<script src="vendor/selfie_segmentation/selfie_segmentation.js" onerror="this.remove()"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -307,12 +307,24 @@ function startRec(){state='rec';recStart=performance.now();lastCap=0;recFrames=[
 async function finishRec(){state='done';const frames=(await Promise.all(recFrames)).filter(Boolean);stopCamera();showReady(frames)}
 $('#manualBtn').onclick=()=>{if(state==='align')startCountdown()};
 async function loop(){if(!running)return;drawCam();if(segReady&&video.readyState>=2&&!busy){busy=true;try{await seg.send({image:video})}catch(e){console.warn(e)}busy=false}requestAnimationFrame(loop)}
-async function initSeg(){if(segReady)return;if(typeof SelfieSegmentation==='undefined')throw new Error('model');seg=new SelfieSegmentation({locateFile:f=>`vendor/selfie_segmentation/${f}`});seg.setOptions({modelSelection:0,selfieMode:false});seg.onResults(onResults);await seg.initialize();segReady=true}
+const SEG_SRC=['vendor/selfie_segmentation/','https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/'];
+let segErr='';
+function loadScript(u){return new Promise((ok,no)=>{const t=document.createElement('script');t.src=u;t.crossOrigin='anonymous';t.onload=ok;t.onerror=()=>no(new Error('script '+u));document.head.appendChild(t)})}
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('zaman aşımı')),ms))])}
+async function initSeg(){if(segReady)return;
+ for(const base of SEG_SRC){
+  try{
+   if(typeof SelfieSegmentation==='undefined')await loadScript(base+'selfie_segmentation.js');
+   const s=new SelfieSegmentation({locateFile:f=>base+f});s.setOptions({modelSelection:0,selfieMode:false});s.onResults(onResults);
+   await withTimeout(s.initialize(),25000);seg=s;segReady=true;return
+  }catch(e){segErr+=(segErr?' | ':'')+(base.startsWith('http')?'CDN: ':'Yerel: ')+(e&&e.message||e);console.warn(base,e)}
+ }
+ throw new Error(segErr)}
 async function openCamera(){show('cam');$('#camErr').style.display='none';toAlign();setStat('Kamera açılıyor…');setCamBuddy('o','Hadi, poz zamanı! 😄');
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play()}
  catch(e){camError('Kamera izni gerekli','Yüzünü kaydedebilmek için tarayıcının kamera iznine izin ver. Sayfa https ya da localhost üzerinden açılmalı.');return}
  running=true;loop();setStat('Model yükleniyor…');
- try{await initSeg();toAlign()}catch(e){camError('Arka plan kaldırma yüklenemedi','vendor/selfie_segmentation klasörünün index.html ile aynı yerde olduğundan emin ol.');stopCamera()}}
+ try{await initSeg();toAlign()}catch(e){camError('Arka plan kaldırma yüklenemedi','İnternet bağlantını kontrol edip tekrar dene. Ayrıntı: '+(e&&e.message||e));stopCamera()}}
 function camError(t,p){$('#errT').textContent=t;$('#errP').textContent=p;$('#camErr').style.display='flex'}
 $('#retry').onclick=openCamera;
 function stopCamera(){running=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null}
