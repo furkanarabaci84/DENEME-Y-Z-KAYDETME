@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* buddX – Yüzünü kaydet. 393×852 telefon sahnesi, ekrana göre ölçeklenir. Koyu tema. */
+/* buddX – Yüzünü kaydet. 393×852 telefon sahnesi, ekrana göre ölçeklenir. Koyu tema. Yüz sadece yuvarlak profillerde kullanılır. */
 :root{--bg:#161618;--card:#1c1c1e;--ink:#fff;--mut:rgba(255,255,255,.6);--g1:#ED89EF;--g2:#7C5FE2;--g3:#55DEDC;--grad:linear-gradient(135deg,var(--g1),var(--g2) 50%,var(--g3));--red:#EB5757}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#0b0b0c;overflow:hidden;overscroll-behavior:none}
@@ -39,26 +39,24 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
 #hub .sub{top:116px;font-size:14px;line-height:1.4}
 .pv{position:absolute;border-radius:24px;overflow:hidden;padding:3px;background:var(--grad)}
 .pv canvas,.pv .empty{width:100%;height:100%;border-radius:21px;display:block;background:#1e1c29}
-.pc{position:absolute;width:96px;height:96px;border-radius:50%;padding:3px;background:#fff;overflow:hidden}
+.pc{position:absolute;width:168px;height:168px;border-radius:50%;padding:4px;background:#fff;overflow:hidden}
 .pc canvas,.pc .empty{width:100%;height:100%;border-radius:50%;display:block;background:#1e1c29}
 .empty{display:grid!important;place-items:center}
 .cap{position:absolute;font-size:12px;font-weight:500;color:var(--mut);text-align:center;line-height:1.3}
 #thumbs{position:absolute;left:16px;right:16px;display:grid;grid-template-columns:repeat(4,80px);justify-content:space-between}
-.th{position:relative;width:80px;height:86px;border-radius:16px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.th canvas{width:100%;height:100%;border-radius:16px;display:block}
-.th.sel{padding:3px;background:var(--grad)}.th.sel canvas{border-radius:13px}
-.th .tick{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--grad);border:2.5px solid var(--bg);display:grid;place-items:center}
+.th{position:relative;width:80px;height:80px;border-radius:50%;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.th canvas{width:100%;height:100%;border-radius:50%;display:block}
+.th.sel{padding:3px;background:var(--grad)}.th.sel canvas{border-radius:50%}
+.th .tick{position:absolute;top:-2px;right:-2px;width:24px;height:24px;border-radius:50%;background:var(--grad);border:2.5px solid var(--bg);display:grid;place-items:center}
 .th.add{border:1.5px dashed rgba(255,255,255,.3);background:rgba(255,255,255,.06);display:grid;place-items:center}
 .th.add.off{opacity:.35;cursor:not-allowed}
 .th.press{transform:scale(.94);transition:transform .2s}
 </style>
 <section class="scr on" id="hub">
   <div class="hdr"><div class="glass" id="hubClose"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h1>Yüzlerin</h1></div>
-  <p class="t sub mut">Profil detayında kare, haritada ve aktivitelerde yuvarlak görünür. Birden fazla yüz kaydedip istediğin zaman değiştirebilirsin.</p>
-  <div class="pv" id="pvSq" style="left:52.5px;top:180px;width:168px;height:181px"></div>
-  <div class="pc" id="pvCi" style="left:244.5px;top:222.5px"></div>
-  <div class="cap" style="left:52.5px;width:168px;top:369px">Profil detayında</div>
-  <div class="cap" style="left:232.5px;width:120px;top:369px">Harita ve<br>aktivitelerde</div>
+  <p class="t sub mut">Kaydettiğin yüz haritada, aktivitelerde ve yuvarlak profil fotoğrafının olduğu her yerde görünür. Profil detayındaki kare fotoğrafın değişmez.</p>
+  <div class="pc" id="pvCi" style="left:112.5px;top:183px"></div>
+  <div class="cap" style="left:46.5px;width:300px;top:361px">Harita, aktiviteler ve yuvarlak profil alanları</div>
   <div style="position:absolute;left:16px;right:16px;top:421px;display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px;font-weight:600">Kayıtlı yüzlerin</b><span class="mut" id="count" style="font-size:13px;font-weight:500">0 / 6</span></div>
   <div id="thumbs" style="top:452px"></div>
   <p class="t mut" id="hubHint" style="top:552px;font-size:12px;opacity:.75">Silmek için yüze basılı tut.</p>
@@ -88,8 +86,7 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
   <div class="hdr"><div class="glass" data-back><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h1>Yüzünü kaydet</h1></div>
   <h2>Nasıl poz vermelisin?</h2>
   <div id="stageAnim">
-    <svg class="brk" viewBox="0 0 300 278"><g fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="4" stroke-linecap="round"><path d="M16 50V32a16 16 0 0 1 16-16h18M250 16h18a16 16 0 0 1 16 16v18M284 228v18a16 16 0 0 1-16 16h-18M50 262H32a16 16 0 0 1-16-16v-18"/></g></svg>
-    <div class="ov" style="left:90px;top:64px;width:120px;height:150px"></div>
+    <div class="ov" style="left:30px;top:19px;width:240px;height:240px;border:2px solid rgba(255,255,255,.55)"></div>
     <div class="ghost" style="left:30px;top:170px" data-buddy="72,o"></div>
     <div class="ghost b" style="left:58px;top:118px" data-buddy="84,smile"></div>
     <svg style="position:absolute;left:40px;top:120px" width="120" height="70" viewBox="0 0 120 70" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 6"><path d="M6 64C30 20 70 8 112 14"/><path d="M100 4l12 10-12 9"/></svg>
@@ -98,7 +95,7 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
     <span class="spk" style="left:80px;top:74px;color:var(--g3);font-size:15px;animation-delay:.1s">✦</span>
   </div>
   <div class="tip" style="top:466px"><i>1</i><div><b>Telefonu göz hizasında tut</b><span>Kamerayı yüzüne düz tut, aşağıdan çekme.</span></div></div>
-  <div class="tip" style="top:524px"><i>2</i><div><b>Yüzünü çerçeveye getir</b><span>Yüzün ovalin içinde, ortada olsun.</span></div></div>
+  <div class="tip" style="top:524px"><i>2</i><div><b>Yüzünü çerçeveye getir</b><span>Yüzün yuvarlağın içinde, ortada olsun.</span></div></div>
   <div class="tip" style="top:582px"><i>3</i><div><b>3 sn kıpırdama</b><span>Yüzün algılanınca kayıt kendiliğinden başlar.</span></div></div>
   <button class="btn w" id="openCam" style="top:752px">Kamerayı aç</button>
 </section>
@@ -107,22 +104,21 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
 <style>
 #cam{background:#000}
 #camCv{position:absolute;inset:0;width:393px;height:852px}
-#frame{position:absolute;left:46.5px;top:176px;width:300px;height:323px;pointer-events:none}
-#oval{position:absolute;inset:0;overflow:visible}
-#oval .w{transition:opacity .3s}#oval .gr{opacity:0;transition:opacity .3s}
-#cam.ok #oval .w,#cam.count #oval .w{opacity:0}#cam.ok #oval .gr,#cam.count #oval .gr{opacity:1}
-#cam.rec #oval{opacity:0}
-#recFrame{position:absolute;left:-6px;top:-6px;width:312px;height:335px;opacity:0;transition:opacity .3s;overflow:visible}
+#frame{position:absolute;left:46.5px;top:176px;width:300px;height:300px;pointer-events:none}
+.clip{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+#ring{position:absolute;inset:0;overflow:visible}
+#ring .w{transition:opacity .2s}#ring .gr{opacity:0;transition:opacity .2s}
+#cam.ok #ring .w,#cam.count #ring .w{opacity:0}#cam.ok #ring .gr,#cam.count #ring .gr{opacity:1}
+#cam.rec #ring{opacity:0}
+#recFrame{position:absolute;left:-6px;top:-6px;width:312px;height:312px;opacity:0;transition:opacity .3s;overflow:visible}
 #cam.rec #recFrame{opacity:1}
-#live{position:absolute;inset:0;width:300px;height:323px;border-radius:28px;opacity:0;transition:opacity .25s}
+#live{position:absolute;inset:0;width:300px;height:300px;opacity:0;transition:opacity .25s}
 #cam.rec #live{opacity:1}
 #scan{position:absolute;left:0;right:0;height:70px;top:0;background:linear-gradient(#0000,rgba(237,137,239,.45),#0000);border-bottom:0;opacity:0}
 #scan::after{content:"";position:absolute;left:0;right:0;top:34px;height:2px;background:rgba(255,255,255,.9)}
 #cam.rec #scan{opacity:1;animation:scan 1.4s ease-in-out infinite alternate}
 @keyframes scan{from{transform:translateY(10px)}to{transform:translateY(240px)}}
 .pill{position:absolute;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:14px;font-weight:600;white-space:nowrap}
-.pill.sm{left:14px;top:14px;transform:none;font-size:12px;padding:5px 10px;opacity:0}
-#cam.rec .pill.sm{opacity:1}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.3}}
 #num{position:absolute;left:0;right:0;top:505px;text-align:center;font-weight:900;font-size:96px;line-height:1;text-shadow:0 0 24px rgba(124,95,226,.9);opacity:0}
@@ -144,12 +140,9 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
 <section class="scr" id="cam">
   <canvas id="camCv" width="786" height="1704"></canvas>
   <div id="frame">
-    <canvas id="live" width="360" height="388"></canvas>
-    <div id="scan"></div>
-    <svg id="recFrame" viewBox="0 0 312 335"><defs><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ED89EF"/><stop offset=".5" stop-color="#7C5FE2"/><stop offset="1" stop-color="#55DEDC"/></linearGradient></defs><rect x="2" y="2" width="308" height="331" rx="32" fill="none" stroke="url(#gR)" stroke-width="4"/></svg>
-    <svg class="brk" viewBox="0 0 300 323"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M2 34V18A16 16 0 0 1 18 2h18M264 2h18a16 16 0 0 1 16 16v16M298 289v16a16 16 0 0 1-16 16h-18M36 321H18A16 16 0 0 1 2 305v-16"/></g></svg>
-    <svg id="oval" viewBox="0 0 300 323"><defs><linearGradient id="gO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ED89EF"/><stop offset=".5" stop-color="#7C5FE2"/><stop offset="1" stop-color="#55DEDC"/></linearGradient></defs><ellipse class="w" cx="150" cy="151.5" rx="88" ry="113" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-dasharray="8 8"/><ellipse class="gr" cx="150" cy="151.5" rx="88" ry="113" fill="none" stroke="url(#gO)" stroke-width="4"/></svg>
-    <div class="pill sm">✨ Arka plan kaldırılıyor</div>
+    <div class="clip"><canvas id="live" width="360" height="360"></canvas><div id="scan"></div></div>
+    <svg id="recFrame" viewBox="0 0 312 312"><defs><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ED89EF"/><stop offset=".5" stop-color="#7C5FE2"/><stop offset="1" stop-color="#55DEDC"/></linearGradient></defs><circle cx="156" cy="156" r="154" fill="none" stroke="url(#gR)" stroke-width="4"/></svg>
+    <svg id="ring" viewBox="0 0 300 300"><defs><linearGradient id="gO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ED89EF"/><stop offset=".5" stop-color="#7C5FE2"/><stop offset="1" stop-color="#55DEDC"/></linearGradient></defs><circle class="w" cx="150" cy="150" r="150" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><circle class="gr" cx="150" cy="150" r="150" fill="none" stroke="url(#gO)" stroke-width="3"/></svg>
   </div>
   <div class="hdr"><div class="glass" id="camClose"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h1>Yüzünü kaydet</h1></div>
   <div class="pill" id="stat" style="top:517px">Kamera açılıyor…</div>
@@ -157,16 +150,14 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
   <div id="prog"><i></i></div>
   <div id="manual"><button id="manualBtn">Algılanmadı mı? Kaydı elle başlat</button></div>
   <div class="bud" id="camBud" style="top:680px"><div data-buddy="52,o"></div><div class="bub" id="bubTxt">Hadi, poz zamanı! 😄</div></div>
-  <p id="camFoot">Yüzün algılanınca 3 sn geri sayım başlar, kayıt kendiliğinden yapılır ve arka planın otomatik kaldırılır.</p>
+  <p id="camFoot">Yüzün algılanınca 3 sn geri sayım başlar ve kayıt kendiliğinden yapılır.</p>
   <div id="camErr"><div data-buddy="96,o"></div><b id="errT">Kamera izni gerekli</b><p id="errP">Yüzünü kaydedebilmek için tarayıcının kamera iznine izin ver.</p><button class="btn w" style="position:static;width:240px" id="retry">Tekrar dene</button></div>
 </section>
 
 <!-- ============ 4. HAZIR ============ -->
 <style>
 #ready h2{position:absolute;top:120px;left:0;right:0;text-align:center;font-size:24px;font-weight:700}
-#rdSq{position:absolute;left:96.5px;top:202px;width:200px;height:215px;border-radius:28px;padding:4px;background:var(--grad)}
-#rdSq canvas{width:100%;height:100%;border-radius:24px;display:block}
-#rdCi{position:absolute;left:240.5px;top:361px;width:92px;height:92px;border-radius:50%;padding:4px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+#rdCi{position:absolute;left:92.5px;top:200px;width:208px;height:208px;border-radius:50%;padding:4px;background:var(--grad)}
 #rdCi canvas{width:100%;height:100%;border-radius:50%;display:block}
 #ready .spk{animation:twk 2s infinite}
 @keyframes twk{50%{opacity:.4;transform:scale(.8)}}
@@ -184,14 +175,13 @@ body{font-family:-apple-system,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif
 <section class="scr" id="ready">
   <div class="hdr"><div class="glass" id="rdClose"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h1>Yüzünü kaydet</h1></div>
   <h2>Yeni yüzün hazır! 🎉</h2>
-  <p class="t mut" style="top:156px;font-size:14px">Kullanırsan profil fotoğrafın olarak ayarlanır.</p>
-  <div id="rdSq"><canvas width="400" height="430"></canvas></div>
-  <div id="rdCi"><canvas width="184" height="184"></canvas></div>
-  <span class="spk" style="left:68px;top:222px;color:var(--g1);font-size:22px;opacity:1">✦</span>
-  <span class="spk" style="left:308px;top:196px;color:var(--g3);font-size:16px;opacity:1">✦</span>
-  <span class="spk" style="left:84px;top:387px;color:var(--g2);font-size:14px;opacity:1">✦</span>
-  <p class="t mut" style="top:473px;font-size:13px;left:46px;right:46px">Profil detayında kare, haritada ve aktivitelerde yuvarlak görünür.</p>
-  <div class="bud" style="top:533px"><div data-buddy="52,smile,wink"></div><div class="bub">Çok iyi çıkmışsın!</div></div>
+  <p class="t mut" style="top:156px;font-size:14px">Yuvarlak profil fotoğrafın olarak ayarlandı.</p>
+  <div id="rdCi"><canvas width="400" height="400"></canvas></div>
+  <span class="spk" style="left:72px;top:214px;color:var(--g1);font-size:22px;opacity:1">✦</span>
+  <span class="spk" style="left:306px;top:198px;color:var(--g3);font-size:16px;opacity:1">✦</span>
+  <span class="spk" style="left:82px;top:380px;color:var(--g2);font-size:14px;opacity:1">✦</span>
+  <p class="t mut" style="top:440px;font-size:13px;left:46px;right:46px">Haritada, aktivitelerde ve yuvarlak profil alanlarında görünür. Profil detayındaki kare fotoğrafın değişmez.</p>
+  <div class="bud" style="top:516px"><div data-buddy="52,smile,wink"></div><div class="bub">Çok iyi çıkmışsın!</div></div>
   <div id="dl"><button id="dlBtn">Videoyu indir (WebM)</button></div>
   <button class="btn w" id="useBtn" style="top:684px">Kullan</button>
   <button class="btn g" id="againBtn" style="top:752px">Tekrar çek</button>
@@ -227,13 +217,13 @@ const DB={db:null,async open(){try{this.db=await new Promise((res,rej)=>{const r
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 /* ---------- Oynatıcı: arka planı kaldırılmış kareleri yeni arka plan üstünde döngüyle oynatır ---------- */
-const OW=360,OH=388,FPS=12,MAXF=6;
-function drawBackdrop(c,w,h){c.fillStyle='#1e1c29';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(237,137,239,.35)');g.addColorStop(.5,'rgba(124,95,226,.35)');g.addColorStop(1,'rgba(85,222,220,.35)');c.fillStyle=g;c.fillRect(0,0,w,h);
- for(const [x,y,r,col] of [[.28,.28,.32,'237,137,239'],[.78,.74,.38,'85,222,220']]){const rg=c.createRadialGradient(x*w,y*h,0,x*w,y*h,r*w);rg.addColorStop(0,`rgba(${col},.35)`);rg.addColorStop(1,`rgba(${col},0)`);c.fillStyle=rg;c.fillRect(0,0,w,h)}}
+const OW=360,OH=360,FPS=12,MAXF=6;
+/* buddX gradient zemin: #ED89EF → #7C5FE2 → #55DEDC, sol üstten sağ alta */
+function drawBackdrop(c,w,h){const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#ED89EF');g.addColorStop(.5,'#7C5FE2');g.addColorStop(1,'#55DEDC');c.fillStyle=g;c.fillRect(0,0,w,h)}
 const players=new Set();
-function player(cv,frames,mode){const c=cv.getContext('2d');const p={cv,frames,mode,i:0,dir:1,on:true};
+function player(cv,frames){const c=cv.getContext('2d');const p={cv,frames,i:0,dir:1,on:true};
  p.draw=()=>{const w=cv.width,h=cv.height;c.clearRect(0,0,w,h);drawBackdrop(c,w,h);const f=frames[p.i];if(!f)return;
-  if(mode==='circle'){const side=OW*0.82,sx=(OW-side)/2,sy=Math.max(0,OH*0.4-side/2);c.drawImage(f,sx,sy,side,side,0,0,w,h)}else c.drawImage(f,0,0,w,h)};
+  /* kare kayıt doğrudan; eski (kare olmayan) kayıtlar üstten ortalanarak kırpılır */const side=Math.min(f.width,f.height);c.drawImage(f,(f.width-side)/2,0,side,side,0,0,w,h)};
  p.step=()=>{if(frames.length<2)return;p.i+=p.dir;if(p.i>=frames.length-1||p.i<=0)p.dir*=-1};players.add(p);p.draw();return p;}
 let last=0;(function tick(t){if(t-last>1000/FPS){last=t;players.forEach(p=>{if(p.on&&p.cv.isConnected){p.step();p.draw()}else players.delete(p)})}requestAnimationFrame(tick)})(0);
 function stopPlayers(root){players.forEach(p=>{if(root.contains(p.cv)){p.on=false;players.delete(p)}})}
@@ -241,19 +231,19 @@ function stopPlayers(root){players.forEach(p=>{if(root.contains(p.cv)){p.on=fals
 /* ---------- Yüzlerin ---------- */
 let faces=[],selId=LS.get('buddx-sel');
 async function decode(f){if(f.bitmaps)return f.bitmaps;f.bitmaps=await Promise.all(f.frames.map(b=>createImageBitmap(b)));return f.bitmaps}
-async function renderHub(){const sq=$('#pvSq'),ci=$('#pvCi');stopPlayers($('#hub'));
+async function renderHub(){const ci=$('#pvCi');stopPlayers($('#hub'));
  const sel=faces.find(f=>f.id===selId)||faces[0];if(sel)selId=sel.id;
- if(sel){const bm=await decode(sel);sq.innerHTML='<canvas width="336" height="362"></canvas>';ci.innerHTML='<canvas width="180" height="180"></canvas>';player(sq.firstChild,bm,'square');player(ci.firstChild,bm,'circle')}
- else{sq.innerHTML=`<div class="empty">${buddySVG(64,'smile')}</div>`;ci.innerHTML='<div class="empty"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.8"><circle cx="12" cy="8.5" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>'}
+ if(sel){const bm=await decode(sel);ci.innerHTML='<canvas width="320" height="320"></canvas>';player(ci.firstChild,bm)}
+ else{ci.innerHTML='<div class="empty"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.8"><circle cx="12" cy="8.5" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>'}
  $('#count').textContent=`${faces.length} / ${MAXF}`;
  const T=$('#thumbs');T.innerHTML='';
- for(const f of faces){const d=document.createElement('div');d.className='th'+(f.id===selId?' sel':'');d.innerHTML=`<canvas width="160" height="172"></canvas>${f.id===selId?'<div class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>':''}`;
-  T.appendChild(d);const bm=await decode(f);player(d.querySelector('canvas'),bm,'square').on=false;
+ for(const f of faces){const d=document.createElement('div');d.className='th'+(f.id===selId?' sel':'');d.innerHTML=`<canvas width="160" height="160"></canvas>${f.id===selId?'<div class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>':''}`;
+  T.appendChild(d);const bm=await decode(f);player(d.querySelector('canvas'),bm).on=false;
   let tm,long=false;const down=()=>{long=false;d.classList.add('press');tm=setTimeout(()=>{long=true;d.classList.remove('press');askDelete(f.id)},550)};const up=()=>{clearTimeout(tm);d.classList.remove('press')};
   d.addEventListener('pointerdown',down);d.addEventListener('pointerup',up);d.addEventListener('pointerleave',up);d.addEventListener('contextmenu',e=>e.preventDefault());
   d.addEventListener('click',()=>{if(long)return;selId=f.id;LS.set('buddx-sel',selId);renderHub();toast('Profil fotoğrafın değiştirildi')})}
  {const a=document.createElement('div');a.className='th add'+(faces.length>=MAXF?' off':'');a.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';a.onclick=startFlow;T.appendChild(a)}
- const rows=Math.ceil(T.children.length/4);T.style.rowGap='12px';$('#hubHint').style.top=(452+rows*86+(rows-1)*12+14)+'px';$('#hubHint').textContent=faces.length?'Silmek için yüze basılı tut.':'Henüz kayıtlı yüzün yok. İlk yüzünü kaydet!';}
+ const rows=Math.ceil(T.children.length/4);T.style.rowGap='12px';$('#hubHint').style.top=(452+rows*80+(rows-1)*12+14)+'px';$('#hubHint').textContent=faces.length?'Silmek için yüze basılı tut.':'Henüz kayıtlı yüzün yok. İlk yüzünü kaydet!';}
 let delId=null;function askDelete(id){delId=id;$('#sheet').classList.add('on')}
 $('#delNo').onclick=()=>$('#sheet').classList.remove('on');
 $('#delYes').onclick=async()=>{$('#sheet').classList.remove('on');faces=faces.filter(f=>f.id!==delId);await DB.del(delId);if(selId===delId){selId=faces[0]?.id||null;LS.set('buddx-sel',selId||'')}renderHub();toast('Yüz silindi')};
@@ -269,29 +259,29 @@ $('#openCam').onclick=()=>{LS.set('buddx-intro','1');openCamera()};
 /* ---------- Kamera + arka plan kaldırma ---------- */
 const video=document.createElement('video');video.playsInline=true;video.muted=true;
 const camCv=$('#camCv'),cc=camCv.getContext('2d');const live=$('#live'),lc=live.getContext('2d');
-const GX=46.5,GY=176,GW=300,GH=323;
+const GX=46.5,GY=176,GW=300,GH=300;
 let stream=null,seg=null,segReady=false,running=false,busy=false,state='idle',okSince=0,badSince=0,cdStart=0,recStart=0,lastCap=0,recFrames=[],lastMask=null,alignStart=0;
 const work=document.createElement('canvas');work.width=OW;work.height=OH;const wc=work.getContext('2d');
 const mk=document.createElement('canvas');mk.width=OW;mk.height=OH;const mc=mk.getContext('2d');
 const ol=document.createElement('canvas');ol.width=OW;ol.height=OH;const oc=ol.getContext('2d');
-const sm=document.createElement('canvas');sm.width=48;sm.height=52;const smc=sm.getContext('2d',{willReadFrequently:true});
+const sm=document.createElement('canvas');sm.width=48;sm.height=48;const smc=sm.getContext('2d',{willReadFrequently:true});
 function cover(){const vw=video.videoWidth||1280,vh=video.videoHeight||720;/* yatay (masaüstü) kamerada çerçeve videonun ~%70'ini gösterir; dikey (telefon) kamerada tam ekran */const s=vw>vh?Math.max(393/vw,GH*1.45/vh):Math.max(393/vw,852/vh);const oy=vw>vh?(GY+GH/2)-vh*s/2:(852-vh*s)/2;return{vw,vh,s,ox:(393-vw*s)/2,oy}}
 function cropOf(){const {vw,vh,s,ox,oy}=cover();return{sx:vw-(GX+GW-ox)/s,sy:(GY-oy)/s,sw:GW/s,sh:GH/s,vw,vh}}
 function drawCam(){const {vw,vh,s,ox,oy}=cover();const k=2;cc.setTransform(k,0,0,k,0,0);cc.fillStyle='#000';cc.fillRect(0,0,393,852);if(video.readyState>=2){cc.save();cc.translate(393,0);cc.scale(-1,1);cc.drawImage(video,393-ox-vw*s,oy,vw*s,vh*s);cc.restore()}
- cc.fillStyle='rgba(0,0,0,.62)';cc.beginPath();cc.rect(0,0,393,852);if(cc.roundRect)cc.roundRect(GX,GY,GW,GH,28);else cc.rect(GX,GY,GW,GH);cc.fill('evenodd');}
+ cc.fillStyle='rgba(0,0,0,.62)';cc.beginPath();cc.rect(0,0,393,852);cc.moveTo(GX+GW,GY+GH/2);cc.arc(GX+GW/2,GY+GH/2,GW/2,0,Math.PI*2);cc.fill('evenodd');}
 function drawCropped(ctx,src,scaleTo){const c=cropOf();const fx=(src.width||c.vw)/c.vw,fy=(src.height||c.vh)/c.vh;ctx.save();ctx.translate(OW,0);ctx.scale(-1,1);ctx.drawImage(src,c.sx*fx,c.sy*fy,c.sw*fx,c.sh*fy,0,0,OW,OH);ctx.restore()}
 function makeSticker(img,mask){mc.clearRect(0,0,OW,OH);mc.filter='blur(1.5px)';drawCropped(mc,mask);mc.filter='none';
- oc.clearRect(0,0,OW,OH);const R=6;for(let a=0;a<16;a++){const t=a/16*Math.PI*2;oc.drawImage(mk,Math.cos(t)*R,Math.sin(t)*R)}oc.globalCompositeOperation='source-in';oc.fillStyle='#fff';oc.fillRect(0,0,OW,OH);oc.globalCompositeOperation='source-over';
- wc.clearRect(0,0,OW,OH);wc.drawImage(mk,0,0);wc.globalCompositeOperation='source-in';drawCropped(wc,img);wc.globalCompositeOperation='destination-over';wc.drawImage(ol,0,0);wc.globalCompositeOperation='source-over';return work}
-function metrics(mask){smc.clearRect(0,0,48,52);const c=cropOf();const fx=mask.width/c.vw,fy=mask.height/c.vh;smc.save();smc.translate(48,0);smc.scale(-1,1);smc.drawImage(mask,c.sx*fx,c.sy*fy,c.sw*fx,c.sh*fy,0,0,48,52);smc.restore();
- const d=smc.getImageData(0,0,48,52).data;let inO=0,nO=0,tot=0,cxs=0,cn=0;for(let y=0;y<52;y++)for(let x=0;x<48;x++){const a=d[(y*48+x)*4+3];const on=a>128;const nx=(x+.5)/48-.5,ny=(y+.5)/52-.469;const inside=(nx*nx)/(.293*.293)+(ny*ny)/(.35*.35)<=1;if(inside){nO++;if(on)inO++}if(on){tot++;if(y<31){cxs+=x;cn++}}}
- return{inside:inO/nO,total:tot/(48*52),cx:cn?(cxs/cn+.5)/48:.5}}
+ wc.clearRect(0,0,OW,OH);wc.drawImage(mk,0,0);wc.globalCompositeOperation='source-in';drawCropped(wc,img);wc.globalCompositeOperation='source-over';return work}
+function metrics(mask){smc.clearRect(0,0,48,48);const c=cropOf();const fx=mask.width/c.vw,fy=mask.height/c.vh;smc.save();smc.translate(48,0);smc.scale(-1,1);smc.drawImage(mask,c.sx*fx,c.sy*fy,c.sw*fx,c.sh*fy,0,0,48,48);smc.restore();
+ /* yüz bölgesi: yuvarlağın ortasında görünmez bir elips (rehber çizilmez); toplam: yuvarlağın ne kadarı dolu */
+ const d=smc.getImageData(0,0,48,48).data;let inO=0,nO=0,tot=0,nC=0,cxs=0,cn=0;for(let y=0;y<48;y++)for(let x=0;x<48;x++){const a=d[(y*48+x)*4+3];const on=a>128;const nx=(x+.5)/48-.5,ny=(y+.5)/48-.5;if(nx*nx+ny*ny>.25)continue;nC++;const inside=(nx*nx)/(.27*.27)+((ny+.02)*(ny+.02))/(.33*.33)<=1;if(inside){nO++;if(on)inO++}if(on){tot++;if(y<28){cxs+=x;cn++}}}
+ return{inside:inO/nO,total:tot/nC,cx:cn?(cxs/cn+.5)/48:.5}}
 function onResults(r){lastMask=r.segmentationMask;const now=performance.now();const m=metrics(r.segmentationMask);
- const good=m.inside>.58&&Math.abs(m.cx-.5)<.13&&m.total<.85;
+ const good=m.inside>.58&&Math.abs(m.cx-.5)<.13&&m.total<.8;
  if(state==='align'){$('#cam').classList.toggle('ok',good);
   if(good){if(!okSince)okSince=now;setStat('Harika, böyle kal!');setCamBuddy('smile','Harika, böyle kal!');if(now-okSince>600)startCountdown()}
   else{okSince=0;let t='Yüzünü çerçeveye getir',b=['o','Hadi, poz zamanı! 😄'];
-   if(m.total<.04)b=['o','Seni göremiyorum 🙈'];else if(m.total>.85)b=['o','Biraz uzaklaş'];else if(m.inside<.58&&m.total<.35)b=['o','Biraz yaklaş 👀'];else if(m.cx<.37)b=['o','Biraz sağa kay →'];else if(m.cx>.63)b=['o','← Biraz sola kay'];
+   if(m.total<.04)b=['o','Seni göremiyorum 🙈'];else if(m.total>.8)b=['o','Biraz uzaklaş'];else if(m.inside<.58&&m.total<.35)b=['o','Biraz yaklaş 👀'];else if(m.cx<.37)b=['o','Biraz sağa kay →'];else if(m.cx>.63)b=['o','← Biraz sola kay'];
    setStat(t);setCamBuddy(...b)}
   $('#manual').style.display=now-alignStart>6000?'block':'none'}
  else if(state==='count'){if(!good){if(!badSince)badSince=now;if(now-badSince>700){setCamBuddy('o','Kıpırdama 🙂 tekrar deniyoruz');toAlign();return}}else badSince=0;
@@ -332,7 +322,7 @@ $('#camClose').onclick=()=>{state='idle';stopCamera();show('hub')};
 
 /* ---------- Hazır ---------- */
 let pending=null;
-function showReady(frames){pending=frames;show('ready');stopPlayers($('#ready'));player($('#rdSq canvas'),frames,'square');player($('#rdCi canvas'),frames,'circle')}
+function showReady(frames){pending=frames;show('ready');stopPlayers($('#ready'));player($('#rdCi canvas'),frames)}
 $('#againBtn').onclick=()=>{pending=null;openCamera()};
 $('#rdClose').onclick=()=>{pending=null;show('hub')};
 $('#useBtn').onclick=async()=>{if(!pending?.length)return;const btn=$('#useBtn');btn.textContent='Kaydediliyor…';
@@ -340,7 +330,7 @@ $('#useBtn').onclick=async()=>{if(!pending?.length)return;const btn=$('#useBtn')
  for(const b of pending){x.clearRect(0,0,OW,OH);x.drawImage(b,0,0);blobs.push(await new Promise(r=>c.toBlob(r,'image/webp',.85)))}
  const f={id:'f'+Date.now(),created:Date.now(),frames:blobs,bitmaps:pending};faces.unshift(f);selId=f.id;LS.set('buddx-sel',selId);await DB.put({id:f.id,created:f.created,frames:blobs});
  btn.textContent='Kullan';pending=null;show('hub');await renderHub();toast('Profil fotoğrafın güncellendi')};
-$('#dlBtn').onclick=async()=>{const cv=$('#rdSq canvas');if(!cv.captureStream||typeof MediaRecorder==='undefined'){toast('Bu tarayıcı video kaydetmiyor');return}
+$('#dlBtn').onclick=async()=>{const cv=$('#rdCi canvas');if(!cv.captureStream||typeof MediaRecorder==='undefined'){toast('Bu tarayıcı video kaydetmiyor');return}
  const rec=new MediaRecorder(cv.captureStream(FPS),{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});const ch=[];rec.ondataavailable=e=>ch.push(e.data);
  rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='buddx-yuz.webm';document.body.appendChild(a);a.click();a.remove();toast('Video indirildi')};
  toast('Video hazırlanıyor…');rec.start();setTimeout(()=>rec.stop(),Math.max(2000,(pending?.length||36)*2*1000/FPS))};
